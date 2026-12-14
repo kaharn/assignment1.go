@@ -1,0 +1,16 @@
+# Decisions and Explanations
+
+1. **Library keeps books in a map, and BankAccount keeps transactions in a slice. Why does each collection fit its job? What would get worse if you swapped them?**
+   In `library/library.go`, `Library.books` is a `map[string]Book` keyed by `Book.ID`. This fits because `AddBook`, `BorrowBook`, and `ReturnBook` all look up a specific book by its unique ID in O(1) average time. In `bank/bank.go`, `BankAccount.Transactions` is a `[]string` slice, which preserves the exact chronological order of operations and allows simple `append` at the end. If we swapped them, looking up a book by ID in a slice would require scanning all books (O(n)), while storing transactions in a map would lose their chronological order.
+
+2. **Name one of your methods that must have a pointer receiver. What exactly goes wrong with a value receiver, and how did you check it?**
+   In `bank/bank.go`, `func (b *BankAccount) Deposit(amount float64) error` (and `Withdraw`) must have a pointer receiver `*BankAccount`. With a value receiver `(b BankAccount)`, Go passes a copy of the `BankAccount` struct into the method, so `b.Balance += amount` and `b.Transactions = append(...)` only modify the local copy. As a result, after `Deposit` returns, `account.GetBalance()` would still return `0` and `Transactions` would remain empty. Similarly, `Library.AddBook`, `BorrowBook`, and `ReturnBook` use `*Library` (though a map header is a reference, pointer receivers keep the API consistent and allow modifying struct fields if added later).
+
+3. **Company keeps two kinds of employees in one map. How does ListEmployees print the right details for each kind without knowing the concrete type?**
+   In `company/company.go`, `Company.employees` has type `map[uint64]Employee`, where `Employee` is an interface requiring `GetDetails() string`. Both `FullTimeEmployee` and `PartTimeEmployee` implement `GetDetails()` with their own formatting. Inside `ListEmployees()`, the loop calls `emp.GetDetails()` on each interface value, and Go's runtime dispatches the call to the underlying concrete type (`FullTimeEmployee` or `PartTimeEmployee`) automatically without needing type assertions.
+
+4. **Change request (describe, do not implement): the library must list available books in the order they were added. What do you change in your types and methods, and why?**
+   Currently, `Library.books` is a `map[string]Book`, and Go randomizes map iteration order, so `ListAvailableBooks()` returns books in unpredictable order. To preserve insertion order while keeping O(1) lookup by ID, I would add an `order []string` slice field to the `Library` struct. In `AddBook(b Book)`, after inserting `l.books[b.ID] = b`, I would append `b.ID` to `l.order`. Then in `ListAvailableBooks()`, I would iterate over `l.order` instead of `l.books`, look up `b := l.books[id]`, and append `b` to the result if `!b.IsBorrowed`.
+
+5. **Checkpoint: what did your reviewer find, and what did you change after it (or why did you change nothing)?**
+   *[TODO: Дописать после проверки с напарником на практике или после самопроверки по чек-листу из раздела 4: указать, кто проверял (или что это был self-check), какой комментарий дали по самому понятному/непонятному имени, и что было исправлено.]*
