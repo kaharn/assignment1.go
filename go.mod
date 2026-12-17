@@ -1,3 +1,3 @@
-module github.com/kaharnasyrhan/assignment1
+module github.com/kaharn/assignment1
 
 go 1.23
