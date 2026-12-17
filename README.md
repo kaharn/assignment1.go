@@ -48,9 +48,9 @@ Error: book B7 not found
 
 === Shapes & Interfaces ===
 shapes.Rectangle area: 12.00  perimeter: 14.00
-shapes.Circle    area: 3.14   perimeter: 6.28
-shapes.Square    area: 4.00   perimeter: 8.00
-shapes.Triangle  area: 6.00   perimeter: 12.00
+shapes.Circle area: 3.14  perimeter: 6.28
+shapes.Square area: 4.00  perimeter: 8.00
+shapes.Triangle area: 6.00  perimeter: 12.00
 ```
 
 ### Exercise 3: Company (`company/company.go`)
@@ -65,6 +65,8 @@ Employee list:
 [Full-Time] ID: 1 | Name: Alice | Monthly Salary: 4500.00
 [Part-Time] ID: 2 | Name: Bob | Hourly Rate: 25.00 | Hours: 80.0
 ```
+
+Note: the order of the employee list may differ between runs (employees are stored in a map).
 
 ### Exercise 4: Bank (`bank/bank.go`)
 
