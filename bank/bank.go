@@ -3,6 +3,7 @@ package bank
 import (
 	"bufio"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -17,8 +18,14 @@ type BankAccount struct {
 
 // Deposit adds a positive amount to the account balance and records the transaction.
 func (b *BankAccount) Deposit(amount float64) error {
+	if math.IsNaN(amount) || math.IsInf(amount, 0) {
+		return fmt.Errorf("deposit amount must be a finite number")
+	}
 	if amount <= 0 {
 		return fmt.Errorf("deposit amount must be greater than 0")
+	}
+	if math.IsInf(b.Balance+amount, 0) {
+		return fmt.Errorf("deposit would overflow the balance")
 	}
 	b.Balance += amount
 	b.Transactions = append(b.Transactions, fmt.Sprintf("Deposit: +%.2f (Balance: %.2f)", amount, b.Balance))
@@ -27,6 +34,9 @@ func (b *BankAccount) Deposit(amount float64) error {
 
 // Withdraw subtracts a valid amount from the account balance and records the transaction.
 func (b *BankAccount) Withdraw(amount float64) error {
+	if math.IsNaN(amount) || math.IsInf(amount, 0) {
+		return fmt.Errorf("withdrawal amount must be a finite number")
+	}
 	if amount <= 0 {
 		return fmt.Errorf("withdrawal amount must be greater than 0")
 	}
