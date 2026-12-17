@@ -60,8 +60,8 @@ type Triangle struct {
 
 // Area calculates the triangle's area using Heron's formula.
 func (t Triangle) Area() float64 {
-	s := t.Perimeter() / 2
-	return math.Sqrt(s * (s - t.SideA) * (s - t.SideB) * (s - t.SideC))
+	semiPerimeter := t.Perimeter() / 2
+	return math.Sqrt(semiPerimeter * (semiPerimeter - t.SideA) * (semiPerimeter - t.SideB) * (semiPerimeter - t.SideC))
 }
 
 func (t Triangle) Perimeter() float64 {
